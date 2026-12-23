@@ -1,13 +1,24 @@
-const cacheName='yueji-1.6.15-'+self.registration.scope;
 const base=self.registration.scope;
-const urls=['index.html','icon.png','manifest.webmanifest','LICENSE.txt'].map(f=>base+f);
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(urls))));
+const name='yueji-startup-2-'+base;
+const home=base+'index.html';
+async function download(){
+ const r=await fetch(home,{cache:'no-cache'});
+ if(!r.ok || !(r.headers.get('content-type')||'').includes('text/html')) throw Error('Unavailable');
+ if(!(await r.clone().text()).includes('id="root"'))throw Error('Invalid page');
+ return r;
+}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const r=await download();
+ await (await caches.open(name)).put(home,r);
+ await self.skipWaiting();
+})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
- const url=e.request.url===base?urls[0]:e.request.url;
- if(e.request.method==='GET' && urls.includes(url))
- e.respondWith(caches.open(cacheName).then(async c=>{
-  try {const r=await fetch(e.request); if(r.ok)await c.put(url,r.clone()); return r}
-  catch(err){return await c.match(url)||Response.error()}
- }));
+ const u=new URL(e.request.url);
+ u.search='';u.hash='';
+ if(e.request.method!=='GET'||e.request.mode!=='navigate'||![base,home].includes(u.href))return;
+ const saved=caches.open(name).then(c=>c.match(home)).catch(()=>undefined);
+ const update=download();
+ e.waitUntil(update.then(async r=>{const copy=r.clone();await (await caches.open(name)).put(home,copy)}).catch(()=>{}));
+ e.respondWith(saved.then(r=>r||update).catch(()=>new Response('<meta charset="utf-8">请联网后重新打开月迹。',{headers:{'Content-Type':'text/html'}})));
 });
