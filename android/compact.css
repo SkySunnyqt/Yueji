@@ -1,0 +1,6 @@
+@media(max-width:350px){
+.bar nav button{padding-inline:3px;font-size:12px}
+.member-switch button{padding-inline:5px}
+.calendar .legend{gap:7px}
+.setRow{gap:3px;padding-inline:2px}
+}

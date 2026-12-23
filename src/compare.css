@@ -1,0 +1,304 @@
+.duoNames {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #465675;
+  font-size: 12px;
+  font-weight: 600;
+}
+.duoNames span,
+.pairval {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#compare {
+  display: block;
+  overflow: hidden;
+  padding: 0 14px;
+}
+#compare .dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 1px 13px;
+}
+#compare .dates b {
+  font-size: 19px;
+}
+#compare .dates span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #63748c;
+  font-size: 13px;
+}
+#compare section {
+  border: 1px solid #e2e9f2;
+  border-radius: 17px;
+  padding: 12px 14px 7px;
+  margin-bottom: 11px;
+}
+:is(#compare, #detailPlot) .cap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+}
+:is(#compare, #detailPlot) .cap small {
+  font-size: 12px;
+  font-weight: 400;
+}
+:is(#compare, #detailPlot) .cap svg {
+  width: 18px;
+  height: 18px;
+}
+#compare .vals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 13px 0 10px;
+  gap: 7px;
+}
+#compare .pairval {
+  font-size: 12px;
+  color: #52627b;
+}
+#compare .pairval b {
+  font-size: 18px;
+  line-height: 23px;
+  color: #1c2a41;
+  margin-left: 3px;
+}
+:is(#compare, #detailPlot) .plot {
+  display: block;
+  width: 100%;
+  height: 158px;
+  overflow: visible;
+  font-size: 10px;
+  font-family: Arial, 'Noto Sans CJK SC';
+  fill: #74839a;
+}
+#compare {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+:is(#compare, #detailPlot) .cap {
+  width: 100%;
+}
+#compare .pairval {
+  justify-content: flex-start;
+  min-height: 26px;
+  white-space: nowrap;
+  gap: 4px;
+}
+#compare .pairval b {
+  font-size: clamp(14px, 4vw, 18px);
+}
+#compare .dates button {
+  min-width: 30px;
+  min-height: 32px;
+}
+:is(#compare, #detailPlot) .blank {
+  height: 158px;
+  display: grid;
+  place-items: center;
+  color: #758399;
+}
+.duoNames span + span {
+  border-left: 1px solid #cbd5e1;
+  padding-left: 10px;
+  line-height: 14px;
+}
+.tapChart {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+}
+.dateHit {
+  cursor: pointer;
+  outline: none;
+}
+.dateHit:focus-visible {
+  stroke: #367bf8;
+  stroke-width: 1px;
+}
+.tapRead {
+  position: absolute;
+  top: 5px;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 12px;
+  min-width: 138px;
+  padding: 9px 11px;
+  background: #fff;
+  border: 1px solid #e1e9f3;
+  box-shadow: 0 5px 17px #1930541c;
+  font-size: 12px;
+  line-height: 21px;
+  font-weight: 500;
+  color: #475a74;
+  font-variant-numeric: tabular-nums;
+}
+.tapRead > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tapRead > div:first-child {
+  font-weight: 650;
+  color: #192943;
+  margin-bottom: 3px;
+}
+.tapRead i {
+  height: 3px;
+  width: 11px;
+  border-radius: 2px;
+}
+.tapRead b {
+  margin-left: auto;
+  padding-left: 5px;
+  color: #182842;
+}
+#compare .dayChip {
+  padding: 5px 10px;
+  background: #edf4ff;
+  color: #2269df;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+}
+#compare .dayChip span {
+  font-size: 17px;
+  color: inherit;
+  line-height: 16px;
+}
+#compare .dates > button b {
+  font-size: 17px;
+}
+#compare .plot {
+  height: 151px;
+}
+#compare .cap {
+  height: 30px;
+}
+#compare .vals {
+  margin: 7px 0 9px;
+}
+#compare .pairval {
+  height: 28px;
+  font-size: 12px;
+}
+#compare.one .pairval span {
+  font-size: 13px;
+  color: #718098;
+  margin-right: 5px;
+}
+#compare.one .pairval b {
+  font-size: 22px;
+}
+#compare.dual .pairval b {
+  font-size: 18px;
+}
+#compare .cap small {
+  color: #718098;
+  font-weight: 400;
+  font-size: 12px;
+}
+#compare section {
+  --bg: #edf9f6;
+  --ink: #087763;
+}
+#compare section:nth-of-type(2) {
+  --bg: #fff6eb;
+  --ink: #af540c;
+}
+#compare section:nth-of-type(3) {
+  --bg: #f5f1ff;
+  --ink: #6940be;
+}
+#compare .vals {
+  background: var(--bg);
+  border-radius: 10px;
+  margin: 4px 0 10px;
+  gap: 0;
+  position: relative;
+}
+#compare .pairval {
+  height: 39px;
+  padding: 0 12px;
+  gap: 4px;
+  color: #52627b;
+  align-items: center;
+}
+#compare.one .pairval span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+#compare .pairval b {
+  margin-left: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#compare.dual .vals:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  height: 19px;
+  width: 1px;
+  background: var(--ink);
+  opacity: 0.18;
+}
+#compare .plot {
+  height: 142px;
+}
+@media (max-width: 375px) {
+  #compare.dual .pairval {
+    padding-inline: 5px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  #compare.dual .pairval b {
+    font-size: 16px;
+  }
+}
+.measure{display:flex;flex:none;padding:3px;background:#f2f4f8;border-radius:9px}
+.measure button{padding:4px 12px;font-size:12px;color:#718098;border-radius:7px;font-weight:600}
+.measure button[aria-pressed=true]{color:#7543cd;background:white;box-shadow:0 1px 4px #22334416}
+.split{display:flex;justify-content:space-around;font-size:clamp(9px,2.7vw,12px);color:#627189}
+.split span{display:flex;align-items:center;gap:4px}
+.split i{width:10px;height:10px;background:#8960d8;border-radius:2px}
+.split i+i{margin-left:6px;background:repeating-linear-gradient(135deg,#8960d8 0 3px,#e0d3fa 3px 5px)}
+
+/* Leave room for the training metric switch and detail arrow. */
+#compare section .cap {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  justify-content: flex-start;
+}
+#compare section .cap small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 355px) {
+  #compare section .cap { gap: 4px; }
+  #compare .measure button { padding-inline: 8px; }
+  #compare section .cap small { font-size: 11px; }
+}
+#compare .metricValue{display:contents}
+#compare .workSummary .pairval{padding-inline:clamp(4px,1.8vw,10px);gap:3px;min-width:0;white-space:normal;flex-wrap:wrap;align-content:center;height:auto;min-height:39px;font-size:11px}
+#compare .workSummary .pairval i{flex-shrink:0}
+#compare .workSummary .personLabel{white-space:nowrap}
+#compare .workNumbers{display:inline-flex;flex-wrap:wrap;gap:2px;align-items:baseline;margin-left:auto;justify-content:flex-end}
+#compare .workSummary .pairval b{font-size:clamp(13px,3.8vw,16px);line-height:20px;margin:0}
+#compare .workSummary .setTotal{white-space:nowrap;font-size:11px;color:#52627b}
+.workLegend{display:flex;align-items:center;font-size:clamp(9px,2.7vw,11px);color:#52647c;white-space:nowrap}
+.workLegend .split{flex:1}
+.workLegend>span+.split{flex:none;margin-left:auto}
+#compare .workSummary .plot{height:auto;max-height:160px;margin-top:4px}
+#compare .workSummary .split span{flex-wrap:wrap}

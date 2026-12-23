@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.yueji.calendar" android:versionCode="18" android:versionName="1.6.15">
+ <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+ <application android:label="月迹" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@mipmap/launcher" android:theme="@style/App" android:enableOnBackInvokedCallback="true">
+ <activity android:screenOrientation="portrait" android:name=".MainActivity" android:exported="true" android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize" android:windowSoftInputMode="adjustResize">
+ <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+ </activity></application>
+</manifest>

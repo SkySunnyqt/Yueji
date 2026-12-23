@@ -1,0 +1,25 @@
+{
+  "name": "yueji",
+  "version": "1.6.15",
+  "private": true,
+  "description": "月迹 · 支持单人和双人的离线 Android 健康日历",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "lunar-javascript": "^1.7.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
