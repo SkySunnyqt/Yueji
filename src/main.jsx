@@ -1,3 +1,4 @@
+import './keyboard.js'
 import Compare, { Details, PickPerson } from './Compare'
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -8,7 +9,6 @@ import {
   Dumbbell,
   Settings,
   Plus,
-  SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -17,15 +17,10 @@ import {
   BriefcaseBusiness,
   Weight,
   Utensils,
-  LockKeyhole,
-  ArrowUpRight,
-  TrendingDown,
-  TrendingUp,
   ArrowLeftRight,
   ChartColumn,
   Target,
   History,
-  CalendarRange,
   RotateCcw,
   UsersRound,
   Trash2,
@@ -35,7 +30,6 @@ import {
 import { AppContext, useApp, Page, Row, Empty } from './ui'
 import {
   dayKey,
-  add,
   md,
   week,
   grid,
@@ -53,8 +47,6 @@ import {
   trainingTiles,
   clock,
   summary,
-  barScale,
-  weekSeries,
   sum,
 } from './model'
 import {
@@ -75,7 +67,7 @@ import {
   Exercise,
 } from './training'
 import { useDuo } from './records'
-import { Anniversary, AnniversaryBanners } from './Anniversary'
+import { Anniversary, AnniversaryBanners, AnniversaryList } from './Anniversary'
 import { DatePicker } from './DatePicker'
 import './style.css'
 const categories = {
@@ -85,6 +77,7 @@ const categories = {
   anniversary: '纪念日',
   training: '训练',
   diet: '饮食热量',
+  weight: '体重',
 }
 function DuoMarks({ k, opts }) {
   const { people } = useApp()
@@ -180,6 +173,25 @@ function Calendar() {
   const [y, m] = month.split('-')
   const swipe = useRef()
   const gridRef = useRef(null)
+  React.useLayoutEffect(() => {
+    const grid = gridRef.current
+    const reveal = () => {
+      if (!grid.clientHeight || grid.scrollHeight <= grid.clientHeight) return
+      const cell = grid.querySelector('.selected')
+      if (!cell) {
+        grid.scrollTop = 0
+        return
+      }
+      const y =
+        cell.getBoundingClientRect().top - grid.getBoundingClientRect().top
+      if (y < -1 || y + cell.offsetHeight > grid.clientHeight + 1)
+        grid.scrollTop += y - (grid.clientHeight - cell.offsetHeight) / 2
+    }
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [month, dateKey])
   const previousMonth = useRef(month)
   React.useLayoutEffect(() => {
     const previous = previousMonth.current
@@ -224,14 +236,6 @@ function Calendar() {
             今天
           </button>
         )}
-        <button
-          className="outline filter"
-          aria-label="显示设置"
-          onClick={() => push('filter')}
-        >
-          <SlidersHorizontal size={16} />
-          <span>显示设置</span>
-        </button>
       </div>
       {opts.period && (
         <button className="banner" onClick={() => push('period', { k: today })}>
@@ -277,7 +281,7 @@ function Calendar() {
             : undefined
           const tip = [
             k,
-            lunar.full,
+            opts.lunar && lunar.full,
             events?.map((a) => '纪念日 ' + a.name).join('、'),
             actual ? '经期' : forecast ? '预测经期' : '',
             ...people.map(({ db }, i) => {
@@ -285,7 +289,9 @@ function Calendar() {
               return [
                 names[i],
                 opts.shift && a && shifts[a.type],
-                db.weights[k] != null && db.weights[k].toFixed(2) + ' kg',
+                opts.weight &&
+                  db.weights[k] != null &&
+                  db.weights[k].toFixed(2) + ' kg',
                 opts.training && db.logs[k]?.map((t) => t.name).join('、'),
                 opts.diet && db.meals[k] && kcals(db.meals[k]) + ' 大卡',
               ]
@@ -329,18 +335,19 @@ function Calendar() {
                 />
               )}
               <DuoMarks k={k} opts={opts} />
-              {people.some(({ db }) => db.weights[k] != null) && (
-                <span className="kgrow">
-                  {people.map(({ db }, i) => (
-                    <span
-                      key={i}
-                      className={db.weights[k] >= 100 ? 'long' : ''}
-                    >
-                      {db.weights[k]?.toFixed(2)}
-                    </span>
-                  ))}
-                </span>
-              )}
+              {opts.weight &&
+                people.some(({ db }) => db.weights[k] != null) && (
+                  <span className="kgrow">
+                    {people.map(({ db }, i) => (
+                      <span
+                        key={i}
+                        className={db.weights[k] >= 100 ? 'long' : ''}
+                      >
+                        {db.weights[k]?.toFixed(2)}
+                      </span>
+                    ))}
+                  </span>
+                )}
             </button>
           )
         })}
@@ -465,7 +472,7 @@ function PairDay({ k }) {
         const values = people.map(({ db }) => dayValue(db, k, page))
         const empty = values.every((v) => v == null)
         const shift = page === 'shifts'
-        if (shift && empty) return null
+        if (shift && (empty || !people[0].db.display.shift)) return null
         const locked = !shift && k > today
         return (
           <Row key={page} icon={icon} tone={tone + ' paired'} title={title}>
@@ -543,6 +550,7 @@ function DayInfo({ k, quickPeriod }) {
         people.map(({ db }, i) => {
           const a = shiftAt(db.shift, k)
           return (
+            db.display.shift &&
             a && (
               <Row
                 key={i}
@@ -559,38 +567,6 @@ function DayInfo({ k, quickPeriod }) {
           )
         })
       )}
-      <Row
-        icon={Droplet}
-        tone="pink"
-        title={
-          p
-            ? '查看本次经期'
-            : quickPeriod
-              ? k === today
-                ? '今天来月经了'
-                : '补记经期'
-              : '经期'
-        }
-        sub={n && n > k ? '预计 ' + md(n) : null}
-        value={cycle}
-        onClick={quickPeriod ?? (() => push('period', { k }))}
-      />
-      {db.anniversaries
-        ?.filter((a) => a.date === k)
-        .map((item) => (
-          <Row
-            key={item.id}
-            icon={Heart}
-            title="纪念日"
-            value={<span className="ann-name">{item.name}</span>}
-            onClick={() => push('anniversary', { item })}
-          />
-        ))}
-      <Row
-        icon={Heart}
-        title="添加纪念日"
-        onClick={() => push('anniversary', { k })}
-      />
       {people.length === 1 &&
         activities.map(([icon, tone, title, page]) =>
           people.map(({ db }, i) => {
@@ -646,158 +622,25 @@ function DayInfo({ k, quickPeriod }) {
             )
           }),
         )}
+      <Row
+        icon={Droplet}
+        tone="pink"
+        title={
+          p
+            ? '查看本次经期'
+            : quickPeriod
+              ? k === today
+                ? '今天来月经了'
+                : '补记经期'
+              : '经期'
+        }
+        sub={n && n > k ? '预计 ' + md(n) : null}
+        value={cycle}
+        onClick={quickPeriod ?? (() => push('period', { k }))}
+      />
+      <AnniversaryBanners k={k} />
       {future && <small>未来日期仅供查看，到这一天再记录。</small>}
     </div>
-  )
-}
-const trends = {
-  weight: { name: '体重', unit: 'kg', tone: 'mint', title: '体重趋势' },
-  food: { name: '饮食', unit: '大卡', tone: 'orange', title: '饮食趋势' },
-  stats: { name: '训练', unit: '组', tone: 'training', title: '历史训练统计' },
-}
-
-function WeeklyBars({ series, unit, goal }) {
-  const peak = barScale(
-    goal,
-    series.map(([, v]) => v ?? 0),
-  )
-  return (
-    <div
-      className="weekly-bars"
-      role="img"
-      aria-label={series
-        .map(([k, v]) => md(k) + (v === null ? '无记录' : v + unit))
-        .join('，')}
-    >
-      {series.map(([k, v], i) => (
-        <div
-          key={k}
-          title={md(k) + ' · ' + (v === null ? '无记录' : num(v) + ' ' + unit)}
-        >
-          <div className="bar-track">
-            {v !== null && (
-              <i
-                style={{
-                  height: Math.min(100, (v / peak) * 100) + '%',
-                  backgroundColor: goal && v > goal ? '#e07359' : undefined,
-                }}
-              />
-            )}
-          </div>
-          <span>{i === 6 ? '今天' : +k.slice(5, 7) + '/' + k.slice(8)}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function TrendPanel() {
-  const { db, today, push, trend, setTrend } = useApp()
-  const { name, unit, tone, title } = trends[trend]
-  const series = weekSeries(db, today, trend)
-  const recorded = series.filter(([, v]) => v !== null)
-  const total = sum(recorded, ([, v]) => v)
-  const isWeight = trend === 'weight'
-  const delta =
-    isWeight && recorded.length > 1
-      ? +(recorded.at(-1)[1] - recorded[0][1]).toFixed(2)
-      : null
-  const open = () => push(trend, { k: today })
-  return (
-    <section className={'card trend ' + tone} aria-label="近七天趋势">
-      <div className="trend-controls">
-        <div className="trend-options" role="group" aria-label="切换趋势">
-          {Object.entries(trends).map(([id, t]) => (
-            <button
-              key={id}
-              aria-pressed={id === trend}
-              onClick={() => setTrend(id)}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-        <button
-          className="icon"
-          onClick={open}
-          aria-label={'查看' + title}
-          title={title}
-        >
-          <ArrowUpRight size={19} />
-        </button>
-      </div>
-      <div aria-live="polite" className="trend-content" onClick={open}>
-        {recorded.length ? (
-          <>
-            <div className="latest">
-              {isWeight
-                ? recorded.at(-1)[1].toFixed(2)
-                : trend === 'food'
-                  ? num(Math.round(total / recorded.length))
-                  : num(total)}
-              <em>{unit}</em>
-              {delta !== null && (
-                <small title="与这 7 天内首次记录相比">
-                  {delta !== 0 &&
-                    (delta > 0 ? (
-                      <TrendingUp size={15} />
-                    ) : (
-                      <TrendingDown size={15} />
-                    ))}
-                  {delta === 0 ? '持平' : Math.abs(delta).toFixed(2) + ' kg'}
-                </small>
-              )}
-              <span className="metric-note">
-                {isWeight
-                  ? '近 7 天'
-                  : trend === 'food'
-                    ? '近 7 天 · 日均摄入'
-                    : '近 7 天 · 完成组数'}
-              </span>
-            </div>
-            {isWeight ? (
-              <WeightChart entries={recorded} mini end={today} />
-            ) : (
-              <WeeklyBars
-                series={series}
-                unit={unit}
-                goal={trend === 'food' ? db.goal : undefined}
-              />
-            )}
-          </>
-        ) : (
-          <span className="trend-empty">近 7 天暂无{name}记录</span>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function Side() {
-  const { dateKey: k, today, push } = useApp()
-  return (
-    <aside>
-      <section className="card details">
-        <div className="detailbody">
-          <div className="date-summary">
-            <div>
-              <h2>
-                {md(k)} <span>{week(k)}</span>
-              </h2>
-              <p>{chinese(k).full}</p>
-            </div>
-            {k <= today && (
-              <button className="link" onClick={() => push('quick', { k })}>
-                <Plus size={16} />
-                添加记录
-              </button>
-            )}
-          </div>
-          <DayInfo k={k} />
-        </div>
-      </section>
-      <TrendPanel />
-    </aside>
   )
 }
 function Period({ k }) {
@@ -898,19 +741,14 @@ function Quick({ k }) {
     </Page>
   )
 }
-function ShiftOptions() {
+function ShiftOptions({ disabled }) {
   const { people, names, push, today, toast } = useApp()
   return (
-    <section className="shift-theme shift-controls">
-      <header>
-        <span className="tile shift-theme">
-          <CalendarRange size={21} />
-        </span>
-        <div>
-          <b>倒班设置</b>
-          <small>关闭后隐藏班次，保留倒班周期</small>
-        </div>
-      </header>
+    <fieldset
+      disabled={disabled}
+      className="shift-controls shift-theme"
+      aria-label="成员倒班"
+    >
       {people.map(({ db, update }, i) => {
         const shift = shiftAt(db.shift, today)
         const configured = db.shift?.rounds?.flat().length > 0
@@ -947,7 +785,7 @@ function ShiftOptions() {
           </div>
         )
       })}
-    </section>
+    </fieldset>
   )
 }
 function SettingsPage({ trends, metric, end }) {
@@ -975,7 +813,10 @@ function SettingsPage({ trends, metric, end }) {
       'orange',
       '饮食与热量',
       'foods',
-      goals('goal', ' 大卡') + ' · ' + db.foods.length + ' 个食物预设',
+      goals('goal', ' 大卡') +
+        ' · ' +
+        db.foods.length +
+        (solo ? ' 个食物预设' : ' 个预设'),
     ],
   ]
   const metrics = [
@@ -1021,7 +862,7 @@ function SettingsPage({ trends, metric, end }) {
           </p>
         </div>
       )}
-      {!trends && <ShiftOptions />}
+      {!trends && <CalendarOptions options={options} />}
       {trends
         ? metrics
             .filter((m) => !metric || m[3] === metric)
@@ -1037,16 +878,7 @@ function SettingsPage({ trends, metric, end }) {
                 />
               )),
             )
-        : options.map(([icon, tone, title, page, sub]) => (
-            <Row
-              key={page}
-              icon={icon}
-              tone={tone}
-              title={title}
-              sub={sub}
-              onClick={() => push(page)}
-            />
-          ))}
+        : null}
       {!trends && (
         <>
           <h3>数据管理</h3>
@@ -1150,22 +982,101 @@ function Members() {
     </Page>
   )
 }
-function Filter() {
-  const { db, update } = useApp()
+function CalendarOptions({ options }) {
+  const { people, names, db, push, update, toast, today } = useApp()
+  const count = db.anniversaries?.length || 0
+  const shiftInfo = people
+    .map(({ db }, i) => {
+      const item = shiftAt(db.shift, today)
+      return (
+        names[i] +
+        ' · ' +
+        (item
+          ? shifts[item.type]
+          : db.shift?.rounds?.flat().length
+            ? '已关闭'
+            : '未设置')
+      )
+    })
+    .join('　')
+  const rows = [
+    ['lunar', CalendarDays, '', '农历与节日', null, '农历日期、节气与节日'],
+    [
+      'anniversary',
+      Heart,
+      '',
+      '纪念日',
+      'anniversaryList',
+      count ? '已设置 ' + count + ' 个纪念日' : '尚未设置纪念日',
+    ],
+    [
+      'period',
+      Droplet,
+      'pink',
+      '经期与预测',
+      'period',
+      '显示经期标记和预测日期',
+    ],
+    [
+      'shift',
+      BriefcaseBusiness,
+      'shift-theme',
+      '倒班设置',
+      people.length === 1 ? 'cycle' : null,
+      people.length === 1 ? shiftInfo : '关闭总开关后保留两人的排班设置',
+    ],
+    ...options.map((o) => [
+      { templates: 'training', weightgoal: 'weight', foods: 'diet' }[o[3]],
+      ...o,
+    ]),
+  ]
   return (
-    <Page title="月历显示设置">
-      {Object.entries(categories).map(([key, title]) => (
-        <label className="row" key={key}>
-          <b className="grow">{title}</b>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={!!db.display[key]}
-            onChange={() => update((d) => (d.display[key] = !d.display[key]))}
-          />
-        </label>
+    <>
+      <div className="inlineHead">
+        <b>功能设置</b>
+        <span>显示开关</span>
+      </div>
+      {rows.map(([key, icon, tone, title, page, sub]) => (
+        <React.Fragment key={key}>
+          <div className="inlineOption">
+            <Row
+              icon={icon}
+              tone={tone}
+              title={title}
+              sub={sub}
+              onClick={page ? () => push(page, { k: today }) : undefined}
+            />
+            <label>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label={'月历显示' + categories[key]}
+                checked={
+                  !!db.display[key] &&
+                  (key !== 'shift' || people.length > 1 || !!db.shift?.enabled)
+                }
+                onChange={(e) => {
+                  const checked = e.target.checked
+                  const soloShift = key === 'shift' && people.length === 1
+                  if (soloShift && checked && !db.shift?.rounds?.flat().length)
+                    return push('cycle')
+                  if (
+                    !update((d) => {
+                      d.display[key] = checked
+                      if (soloShift && checked) d.shift.enabled = true
+                    })
+                  )
+                    toast('仅本页生效，未写入本机')
+                }}
+              />
+            </label>
+          </div>
+          {key === 'shift' && people.length > 1 && (
+            <ShiftOptions disabled={!db.display.shift} />
+          )}
+        </React.Fragment>
       ))}
-    </Page>
+    </>
   )
 }
 const views = {
@@ -1176,7 +1087,7 @@ const views = {
 
   month: DatePicker,
   datePicker: DatePicker,
-  filter: Filter,
+  anniversaryList: AnniversaryList,
   settings: SettingsPage,
   members: Members,
   period: Period,
@@ -1281,17 +1192,6 @@ function Root() {
 }
 function App({ sample, switchDemo }) {
   const [compare, showCompare] = useState(false)
-  const [trend, setTrend] = useState(() => {
-    const saved = load('yj-trend', () => 'weight')
-    return Object.hasOwn(trends, saved) ? saved : 'weight'
-  })
-  useEffect(() => {
-    try {
-      localStorage.setItem('yj-trend', JSON.stringify(trend))
-    } catch {
-      /* The switch also works without persistence. */
-    }
-  }, [trend])
   const [allNames, setNames] = useState(() => readNames(sample))
   useEffect(() => {
     function syncNames(event) {
@@ -1409,11 +1309,12 @@ function App({ sample, switchDemo }) {
   }
   function selectDay(k) {
     pick(k)
-    if (matchMedia('(max-width: 900px)').matches) push('day', { k })
+    push('day', { k })
   }
+  const [annChoice, setAnnChoice] = useState(null)
   const ctx = {
-    trend,
-    setTrend,
+    annChoice,
+    setAnnChoice,
     db,
     update,
     err,
@@ -1462,7 +1363,7 @@ function App({ sample, switchDemo }) {
         <div className="wrap bar">
           <nav>
             <button
-              className={compare ? '' : 'active'}
+              className={compare ? 'returnCalendar' : 'active'}
               onClick={() => {
                 showCompare(false)
                 if (!compare) pick(today)
@@ -1472,7 +1373,7 @@ function App({ sample, switchDemo }) {
               月历
             </button>
             <button
-              className={compare ? 'active' : ''}
+              className={compare ? 'trendNav active' : 'trendNav'}
               onClick={() => showCompare(true)}
             >
               <ChartNoAxesCombined />
@@ -1513,21 +1414,13 @@ function App({ sample, switchDemo }) {
         <>
           <main className="wrap">
             <Calendar />
-            <Side />
           </main>
           <footer className="wrap">
-            <span>
-              <LockKeyhole size={14} />
-              {err
-                ? '无法写入本机，当前改动可能在刷新后丢失'
-                : demo
-                  ? '示例模式'
-                  : '数据仅保存在本机'}{' '}
-              · 经期预测仅供参考
-            </span>
+            {err && <span role="alert">无法写入本机，刷新后可能丢失改动</span>}
+            <span className="watermark">@SkySunny</span>
             {
               <button onClick={() => push('settings')}>
-                v1.6.15 · {solo ? '单人' : '双人'}模式
+                v1.7.6 · {solo ? '单人' : '双人'}模式
               </button>
             }
           </footer>
@@ -1559,4 +1452,6 @@ function App({ sample, switchDemo }) {
     </AppContext.Provider>
   )
 }
+import './portrait.css'
+
 createRoot(document.getElementById('root')).render(<Root />)

@@ -1,0 +1,343 @@
+.inlineHead,
+.inlineOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.inlineHead {
+  margin: 14px 0 3px;
+  font-size: 15px;
+}
+.inlineHead span {
+  color: #71809a;
+  font-size: 11px;
+}
+.inlineOption {
+  border-bottom: 1px solid #edf1f6;
+  gap: 17px;
+  padding-right: 9px;
+}
+.inlineOption .row {
+  flex: 1;
+  min-height: 59px;
+  border: none;
+  padding: 7px 0;
+  gap: 10px;
+  font-size: 14px;
+}
+.inlineOption .row small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.inlineOption .tile {
+  width: 36px;
+  height: 36px;
+}
+.inlineOption .shift .tile {
+  color: #009bc2;
+  background: #e7f7fb;
+}
+.inlineOption input {
+  margin: 0;
+}
+.inlineOption .arrow {
+  color: #a4aec1;
+}
+dialog .modes {
+  padding: 12px 14px;
+  margin: 0;
+}
+dialog .modes p {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+dialog .modes > div {
+  margin: 8px 0 0;
+}
+.inlineOption label {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  cursor: pointer;
+}
+.inlineOption .row .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+fieldset.shift-controls {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 1px 9px 6px 0;
+  min-width: 0;
+  margin: 0;
+}
+fieldset.shift-controls:disabled {
+  opacity: 0.42;
+}
+fieldset.shift-controls .shift-member {
+  min-height: 37px;
+  margin-left: 45px;
+  gap: 17px;
+}
+fieldset.shift-controls .shift-member button {
+  min-height: 37px;
+  font-size: 13px;
+}
+fieldset.shift-controls input {
+  margin: 0;
+}
+.inlineOption:has(+ fieldset) {
+  border-bottom-color: transparent;
+}
+.page:has(.inlineHead) {
+  height: 92dvh;
+}
+.page:has(.inlineHead) > .body {
+  flex: 1;
+  min-height: 0;
+  overflow-anchor: none;
+}
+.emptyTrends {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 77dvh;
+  text-align: center;
+  padding: 14px;
+  gap: 12px;
+  font-size: 20px;
+}
+.emptyTrends > svg {
+  height: 68px;
+  width: 68px;
+  padding: 16px;
+  border-radius: 20px;
+  color: #376be2;
+  background: #e9f1ff;
+}
+.emptyTrends p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #738298;
+  margin: 0;
+}
+.emptyTrends button {
+  background: #2869df;
+  color: white;
+  padding: 11px 21px;
+  gap: 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-top: 6px;
+}
+footer.wrap .watermark {
+  color: #7f90ad;
+  font-size: 11px;
+  letter-spacing: 0.25px;
+  font-weight: 500;
+}
+footer.wrap [role='alert'] {
+  color: #af402f;
+}
+
+body {
+  font-family: system-ui, 'Noto Sans CJK SC', sans-serif;
+}
+#root .watermark {
+  font-weight: 500;
+  color: #8496b1;
+  letter-spacing: 0.35px;
+}
+#root .ann-banner strong {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: #2860cb;
+  font-size: 12px;
+}
+#root .ann-banner strong em {
+  font: 700 20px/1 system-ui;
+}
+#root .ann-banner .annName {
+  border-left: 1px solid #d4e0f6;
+  padding-left: 9px;
+  color: #617598;
+}
+@media (max-width: 379px) {
+  #root .calendar {
+    padding-inline: 6px;
+  }
+  #root .calendar .day .kgrow span {
+    font-size: 8px;
+  }
+  #root .calendar .days .day {
+    gap: 0;
+  }
+  #root .calendar .day .date b {
+    font-size: 14px;
+    height: 20px;
+    line-height: 20px;
+    min-width: 20px;
+  }
+  #root .calendar .day .date small {
+    font-size: 9px;
+  }
+  #root .calendar .day .marks {
+    height: 15px;
+  }
+  #root .calendar .day .marks .shift {
+    font-size: 9px;
+  }
+  #root .calendar .ann-banner,
+  #root .calendar .banner {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@media (max-width: 379px) {
+  #root .calendar .days .day .fitpair strong {
+    font-size: 7px;
+  }
+  #root .calendar .days .day .kgrow span {
+    font-size: 7.7px;
+  }
+  #root .calendar .days .day .drop {
+    right: 2px;
+    width: 7px;
+  }
+}
+#root main#compare[data-count='1'] {
+  grid-template-columns: 1fr;
+  max-width: 680px;
+}
+#root main#compare[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#root .calendar .days {
+  scrollbar-width: thin;
+}
+#root .calendar .legend {
+  flex-wrap: wrap;
+}
+#root .calendar .ann-list {
+  max-height: 100px;
+}
+#root .dayInfo .row.ann-record .grow {
+  min-width: 0;
+}
+#root .dayInfo .ann-record .grow b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#root .dayInfo .ann-record > strong {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: #3968cc;
+}
+.annSlide {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+#root .dayInfo .oneAnn .grow {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+.oneAnn .grow b {
+  flex: none;
+}
+.oneAnn .grow span {
+  font-size: 13px;
+  color: #637591;
+  border-left: 1px solid #d8e0ef;
+  padding-left: 8px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#root .oneAnn strong,
+.annManage strong {
+  color: #3566c9;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.annPager {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 5px;
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+.annPager i {
+  display: block;
+  background: #ccd7ea;
+  width: 5px;
+  height: 5px;
+  border-radius: 6px;
+}
+.annPager i.active {
+  width: 13px;
+  background: #386ee4;
+}
+.ann-banner .annPager {
+  bottom: 2px;
+  gap: 4px;
+}
+.ann-banner .annPager i {
+  height: 3px;
+  width: 4px;
+}
+.ann-banner .annPager i.active {
+  width: 10px;
+}
+.annManage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #edf0f6;
+}
+.annManage .row {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  min-height: 74px;
+}
+.annManage .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pinAnn {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  color: #6a7c99;
+  background: #f4f6fa;
+  border-radius: 13px;
+  font-size: 10px;
+  width: 46px;
+  height: 46px;
+}
+.pinAnn.pinned {
+  background: #eaf2ff;
+  color: #3367cd;
+}
+
+/* Single-column layout. Keyboard changes only the available form space. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+#root, dialog:not(.alert) { width:100%; max-width:540px; margin-inline:auto; }
+#root .quick { right:calc(max(0px, 50vw - 270px) + 12px); }
+#root > .workout-bubble { left:calc(max(0px, 50vw - 270px) + 12px); }
+#root > .workout-bubble + .workout-bubble { left:calc(max(0px, 50vw - 270px) + 76px); }
+dialog:not(.alert) { bottom:var(--keyboard-inset, 0px); }
+dialog:not(.alert) .page { max-height:min(92dvh, var(--form-space, 92dvh)); }
+dialog .body { scroll-padding-block:16px; }

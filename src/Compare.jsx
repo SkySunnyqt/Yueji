@@ -1,6 +1,14 @@
 import './details.css'
 import React, { useState } from 'react'
-import { Scale, Flame, Dumbbell, ChevronLeft, ChevronRight } from 'lucide-react'
+import {
+  ChartNoAxesCombined,
+  Settings,
+  Scale,
+  Flame,
+  Dumbbell,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
 import {
   add,
   md,
@@ -365,7 +373,17 @@ function Plot({
     </div>
   )
 }
+function visibleTrends(display) {
+  return metrics
+    .map(([id]) => id)
+    .filter(
+      (id) =>
+        display[{ weight: 'weight', food: 'diet', stats: 'training' }[id]],
+    )
+}
 export default function Compare() {
+  const { display } = useApp().people[0].db
+  const visible = visibleTrends(display)
   const duration = true
   const { people, names, today, push } = useApp()
   const [offset, setOffset] = useState(0)
@@ -378,8 +396,28 @@ export default function Compare() {
   const linked = day === null ? null : diff(day, add(end, -6))
   const pick = (i) => setDay(i === null ? null : add(end, i - 6))
   const duo = names.length > 1
+  if (!visible.length)
+    return (
+      <main className="emptyTrends">
+        <ChartNoAxesCombined />
+        <b>已隐藏全部趋势图</b>
+        <p>
+          体重、饮食和训练记录都已保留。
+          <br />
+          在设置中打开任一项，即可查看对应趋势。
+        </p>
+        <button onClick={() => push('settings')}>
+          <Settings size={16} />
+          前往设置
+        </button>
+      </main>
+    )
   return (
-    <main id="compare" className={duo ? 'dual' : 'one'}>
+    <main
+      id="compare"
+      data-count={visible.length}
+      className={duo ? 'dual' : 'one'}
+    >
       <div className="dates">
         {day ? (
           <button className="dayChip" onClick={() => pick(null)}>
@@ -413,176 +451,181 @@ export default function Compare() {
           </button>
         </span>
       </div>
-      {metrics.map(([id, Icon, label, note, unit, colors]) => {
-        const weight = id === 'weight'
-        const timed = id === 'stats' && duration
-        if (timed) unit = '分钟'
-        const series = people.map(({ db }) =>
-          id === 'stats'
-            ? times(7, (i) => {
-                const k = add(end, i - 6)
-                return [
-                  ...trainingPoint(k, db.logs[k]),
-                  trainingPoint(k, db.logs[k], false)[1] || 0,
-                ]
-              })
-            : weekSeries(db, end, id),
-        )
-        const latest = weight
-          ? series.map((row) => row.filter(([, v]) => v != null).at(-1)?.[0])
-          : []
-        const sameDate = latest[0] && latest.every((k) => k === latest[0])
-        const caption = day
-          ? {
-              weight: '当日体重',
-              food: '当日摄入',
-              stats: '当日合计',
-            }[id]
-          : {
-              weight: (sameDate ? md(latest[0]) + ' · ' : '') + '最新体重',
-              food: '7 天日均摄入',
-              stats: '7 天累计',
-            }[id]
-        return (
-          <section key={id} className={timed ? 'workSummary' : undefined}>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <button
-                className="cap"
-                onClick={() =>
-                  push('details', { id, end, initialDuration: duration })
-                }
-              >
-                <Icon color={colors[0]} />
-                {label}
-                {duo && <small>{caption}</small>}
-                {id !== 'stats' && (
-                  <ChevronRight
-                    style={{ marginLeft: 'auto', color: '#8e9cb1' }}
-                  />
+      {metrics
+        .filter(([id]) => visible.includes(id))
+        .map(([id, Icon, label, note, unit, colors]) => {
+          const weight = id === 'weight'
+          const timed = id === 'stats' && duration
+          if (timed) unit = '分钟'
+          const series = people.map(({ db }) =>
+            id === 'stats'
+              ? times(7, (i) => {
+                  const k = add(end, i - 6)
+                  return [
+                    ...trainingPoint(k, db.logs[k]),
+                    trainingPoint(k, db.logs[k], false)[1] || 0,
+                  ]
+                })
+              : weekSeries(db, end, id),
+          )
+          const latest = weight
+            ? series.map((row) => row.filter(([, v]) => v != null).at(-1)?.[0])
+            : []
+          const sameDate = latest[0] && latest.every((k) => k === latest[0])
+          const caption = day
+            ? {
+                weight: '当日体重',
+                food: '当日摄入',
+                stats: '当日合计',
+              }[id]
+            : {
+                weight: (sameDate ? md(latest[0]) + ' · ' : '') + '最新体重',
+                food: '7 天日均摄入',
+                stats: '7 天累计',
+              }[id]
+          return (
+            <section key={id} className={timed ? 'workSummary' : undefined}>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <button
+                  className="cap"
+                  aria-label={label + '详情与每日明细'}
+                  onClick={() =>
+                    push('details', { id, end, initialDuration: duration })
+                  }
+                >
+                  <Icon color={colors[0]} />
+                  {label}
+                  {duo && <small>{caption}</small>}
+                  {id !== 'stats' && (
+                    <ChevronRight
+                      style={{ marginLeft: 'auto', color: '#8e9cb1' }}
+                    />
+                  )}
+                </button>
+                {id === 'stats' && (
+                  <>
+                    <button
+                      aria-label="训练详情"
+                      style={{
+                        display: 'flex',
+                        paddingLeft: 6,
+                        color: '#8e9cb1',
+                      }}
+                      onClick={() =>
+                        push('details', { id, end, initialDuration: duration })
+                      }
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  </>
                 )}
-              </button>
-              {id === 'stats' && (
-                <>
-                  <button
-                    aria-label="训练详情"
-                    style={{
-                      display: 'flex',
-                      paddingLeft: 6,
-                      color: '#8e9cb1',
-                    }}
-                    onClick={() =>
-                      push('details', { id, end, initialDuration: duration })
-                    }
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                </>
-              )}
-            </div>
-            <div className="vals">
-              {series.map((row, n) => {
-                const data = row.filter(([, v]) => v != null).map(([, v]) => v)
-                const total = data.reduce((a, b) => a + b, 0)
-                const selected = row[linked]?.[1]
-                const sets = timed
-                  ? day
-                    ? row[linked][4]
-                    : sum(row, (t) => t[4])
-                  : 0
-                const val = day
-                  ? selected == null
-                    ? '—'
-                    : weight
-                      ? selected.toFixed(2)
-                      : timed
-                        ? minutes(selected)
-                        : num(selected)
-                  : !data.length
-                    ? '—'
-                    : weight
-                      ? data.at(-1).toFixed(2)
-                      : timed
-                        ? minutes(total)
-                        : num(
-                            id === 'food'
-                              ? Math.round(total / data.length)
-                              : total,
-                          )
-                return (
-                  <button
-                    className="pairval"
-                    key={n}
-                    onClick={() =>
-                      push('details', { id, end, initialDuration: duration })
-                    }
-                  >
-                    {duo ? (
-                      <>
-                        <i
-                          style={
-                            weight
-                              ? {
-                                  width: 16,
-                                  borderTop: '3px solid ' + colors[n],
-                                }
-                              : {
-                                  width: 5,
-                                  height: 14,
-                                  borderRadius: 2,
-                                  background: colors[n],
-                                }
-                          }
-                        />
-                        <span className="personLabel">{names[n]}</span>
-                      </>
-                    ) : (
-                      <span>{caption}</span>
-                    )}
-                    <span className={timed ? 'workNumbers' : 'metricValue'}>
-                      <b>
-                        {val === '—'
-                          ? timed &&
-                            (day ? row[linked][3] : row.some((t) => t[3]))
-                            ? '未计时'
-                            : '未记录'
-                          : val}
-                      </b>
-                      {val !== '—' && unit}
-                      {sets > 0 && (
-                        <span className="setTotal">
-                          {' '}
-                          · <b>{sets}</b>组
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-            {timed && (
-              <div className="workLegend">
-                {!day && <span>柱高为时长（分钟）　柱顶为组数</span>}
-                <Split {...{ series, linked }} />
               </div>
-            )}
-            <Plot
-              duration={timed}
-              id={id}
-              linked={linked}
-              pick={pick}
-              key={end}
-              {...{ series, colors, weight, names, today }}
-              targets={
-                weight
-                  ? people.map(({ db }) => db.weightGoal)
-                  : id === 'food'
-                    ? people.map((p) => p.db.goal)
-                    : []
-              }
-            />
-          </section>
-        )
-      })}
+              <div className="vals">
+                {series.map((row, n) => {
+                  const data = row
+                    .filter(([, v]) => v != null)
+                    .map(([, v]) => v)
+                  const total = data.reduce((a, b) => a + b, 0)
+                  const selected = row[linked]?.[1]
+                  const sets = timed
+                    ? day
+                      ? row[linked][4]
+                      : sum(row, (t) => t[4])
+                    : 0
+                  const val = day
+                    ? selected == null
+                      ? '—'
+                      : weight
+                        ? selected.toFixed(2)
+                        : timed
+                          ? minutes(selected)
+                          : num(selected)
+                    : !data.length
+                      ? '—'
+                      : weight
+                        ? data.at(-1).toFixed(2)
+                        : timed
+                          ? minutes(total)
+                          : num(
+                              id === 'food'
+                                ? Math.round(total / data.length)
+                                : total,
+                            )
+                  return (
+                    <button
+                      className="pairval"
+                      key={n}
+                      onClick={() =>
+                        push('details', { id, end, initialDuration: duration })
+                      }
+                    >
+                      {duo ? (
+                        <>
+                          <i
+                            style={
+                              weight
+                                ? {
+                                    width: 16,
+                                    borderTop: '3px solid ' + colors[n],
+                                  }
+                                : {
+                                    width: 5,
+                                    height: 14,
+                                    borderRadius: 2,
+                                    background: colors[n],
+                                  }
+                            }
+                          />
+                          <span className="personLabel">{names[n]}</span>
+                        </>
+                      ) : (
+                        <span>{caption}</span>
+                      )}
+                      <span className={timed ? 'workNumbers' : 'metricValue'}>
+                        <b>
+                          {val === '—'
+                            ? timed &&
+                              (day ? row[linked][3] : row.some((t) => t[3]))
+                              ? '未计时'
+                              : '未记录'
+                            : val}
+                        </b>
+                        {val !== '—' && unit}
+                        {sets > 0 && (
+                          <span className="setTotal">
+                            {' '}
+                            · <b>{sets}</b>组
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              {timed && (
+                <div className="workLegend">
+                  {!day && <span>柱高为时长（分钟）　柱顶为组数</span>}
+                  <Split {...{ series, linked }} />
+                </div>
+              )}
+              <Plot
+                duration={timed}
+                id={id}
+                linked={linked}
+                pick={pick}
+                key={end}
+                {...{ series, colors, weight, names, today }}
+                targets={
+                  weight
+                    ? people.map(({ db }) => db.weightGoal)
+                    : id === 'food'
+                      ? people.map((p) => p.db.goal)
+                      : []
+                }
+              />
+            </section>
+          )
+        })}
     </main>
   )
 }
@@ -812,123 +855,129 @@ export function Details({ id, end, initialDuration = true }) {
           {actions[j]}
         </button>
       </header>
-      <div className="tabrow">
-        {modes.map((m, i) => (
+      <div className="detailCharts">
+        <div className="tabrow">
+          {modes.map((m, i) => (
+            <button
+              key={i}
+              aria-pressed={mode === i}
+              onClick={() => {
+                setMode(i)
+                setOffset(0)
+              }}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <div className="headrow">
+          <button aria-label="上一段" onClick={() => setOffset(offset + 1)}>
+            <ChevronLeft size={18} />
+          </button>
+          <button onClick={() => setOffset(0)}>{dates}</button>
           <button
-            key={i}
-            aria-pressed={mode === i}
-            onClick={() => {
-              setMode(i)
-              setOffset(0)
+            aria-label="下一段"
+            disabled={!offset}
+            onClick={() => setOffset(offset - 1)}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+        {j === 2 && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              marginBottom: 10,
             }}
           >
-            {m}
-          </button>
-        ))}
-      </div>
-      <div className="headrow">
-        <button aria-label="上一段" onClick={() => setOffset(offset + 1)}>
-          <ChevronLeft size={18} />
-        </button>
-        <button onClick={() => setOffset(0)}>{dates}</button>
-        <button
-          aria-label="下一段"
-          disabled={!offset}
-          onClick={() => setOffset(offset - 1)}
-        >
-          <ChevronRight size={18} />
-        </button>
-      </div>
-      {j === 2 && (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            marginBottom: 10,
-          }}
-        >
-          <Measure {...{ duration, setDuration }} />
-        </div>
-      )}
-      <div className="summary">{people.map(card)}</div>
-      <div id="detailPlot">
-        <div className="cap">
-          {
-            (monthly
-              ? [
-                  '月均体重',
-                  '月内日均摄入',
-                  timed ? '每月训练时长' : '每月完成组数',
-                ]
-              : ['体重变化', '每日摄入', '完成组数'])[j]
-          }
-          <small style={{ marginLeft: 'auto' }}>
+            <Measure {...{ duration, setDuration }} />
+          </div>
+        )}
+        <div className="summary">{people.map(card)}</div>
+        <div id="detailPlot">
+          <div className="cap">
             {
-              ['单位 · kg', '单位 · 大卡', timed ? '单位 · 分钟' : '单位 · 组'][
-                j
-              ]
+              (monthly
+                ? [
+                    '月均体重',
+                    '月内日均摄入',
+                    timed ? '每月训练时长' : '每月完成组数',
+                  ]
+                : ['体重变化', '每日摄入', '完成组数'])[j]
+            }
+            <small style={{ marginLeft: 'auto' }}>
+              {
+                [
+                  '单位 · kg',
+                  '单位 · 大卡',
+                  timed ? '单位 · 分钟' : '单位 · 组',
+                ][j]
+              }
+            </small>
+          </div>
+          {timed && <Split series={series} />}
+          <Plot
+            duration={timed}
+            id={id}
+            key={mode + anchor}
+            {...{ series, colors, names, today }}
+            weight={j === 0}
+            targets={
+              j === 0
+                ? people.map((p) => p.db.weightGoal)
+                : id === 'food'
+                  ? people.map((p) => p.db.goal)
+                  : []
+            }
+          />
+        </div>
+        {timed && rows.some((row) => row.some((t) => t[3])) && (
+          <p style={{ fontSize: 12, color: '#718098' }}>
+            未计时的力量训练仅统计组数。
+          </p>
+        )}
+      </div>
+      <div className="detailRows">
+        <div className="labelrow">
+          <b>每日明细</b>
+          <small>
+            {
+              [
+                '体重（kg） / 较上次',
+                '大卡 / 目标完成率',
+                timed ? '训练项目 / 时长' : '训练项目 / 完成组数',
+              ][j]
             }
           </small>
         </div>
-        {timed && <Split series={series} />}
-        <Plot
-          duration={timed}
-          id={id}
-          key={mode + anchor}
-          {...{ series, colors, names, today }}
-          weight={j === 0}
-          targets={
-            j === 0
-              ? people.map((p) => p.db.weightGoal)
-              : id === 'food'
-                ? people.map((p) => p.db.goal)
-                : []
-          }
-        />
-      </div>
-      {timed && rows.some((row) => row.some((t) => t[3])) && (
-        <p style={{ fontSize: 12, color: '#718098' }}>
-          未计时的力量训练仅统计组数。
-        </p>
-      )}
-      <div className="labelrow">
-        <b>每日明细</b>
-        <small>
-          {
-            [
-              '体重（kg） / 较上次',
-              '大卡 / 目标完成率',
-              timed ? '训练项目 / 时长' : '训练项目 / 完成组数',
-            ][j]
-          }
-        </small>
-      </div>
-      <div className="data col">
-        <span>日期</span>
-        {names.map((name, n) => (
-          <span key={n}>
-            {names.length === 1 ? (
-              ['体重与变化', '当日热量', timed ? '训练时长' : '完成组数'][j]
-            ) : (
-              <>
-                {marker(n)}
-                {name}
-              </>
-            )}
-          </span>
-        ))}
-      </div>
-      {keys
-        .map((k, i) => (
-          <div key={k} className={'data ' + (k === today ? 'today' : '')}>
-            <span>
-              {k.slice(5).replace('-', '/')}
-              <small>{k === today ? '今天' : '周' + week(k).slice(-1)}</small>
+        <div className="data col">
+          <span>日期</span>
+          {names.map((name, n) => (
+            <span key={n}>
+              {names.length === 1 ? (
+                ['体重与变化', '当日热量', timed ? '训练时长' : '完成组数'][j]
+              ) : (
+                <>
+                  {marker(n)}
+                  {name}
+                </>
+              )}
             </span>
-            {people.map((p, n) => cell(p, n, k, i))}
-          </div>
-        ))
-        .reverse()}
+          ))}
+        </div>
+        {keys
+          .map((k, i) => (
+            <div key={k} className={'data ' + (k === today ? 'today' : '')}>
+              <span>
+                {k.slice(5).replace('-', '/')}
+                <small>{k === today ? '今天' : '周' + week(k).slice(-1)}</small>
+              </span>
+              {people.map((p, n) => cell(p, n, k, i))}
+            </div>
+          ))
+          .reverse()}
+      </div>
     </div>
   )
 }

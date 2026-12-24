@@ -16,6 +16,7 @@ function readProfile(key) {
   if (saved) {
     delete saved.display.expanded
     saved.display.anniversary ??= true
+    saved.display.weight ??= true
   }
   return saved
 }

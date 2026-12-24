@@ -149,6 +149,7 @@ export function initial(demo, today = demoDay, member = 0) {
     foods: [],
     display: {
       lunar: true,
+      weight: true,
       period: true,
       anniversary: true,
       shift: true,
@@ -157,6 +158,11 @@ export function initial(demo, today = demoDay, member = 0) {
     },
   }
   if (!demo) return db
+  if (!member) db.anniversaries = [
+    { id: 'demo-together', name: '在一起', date: add(today, -562), pinned: true },
+    { id: 'demo-trip', name: '第一次旅行', date: add(today, -283) },
+    { id: 'demo-home', name: '搬进新家', date: add(today, 9) },
+  ]
   db.shift = { anchor: today, offset: 8, rounds: sample, enabled: true }
   db.periods = [-74, -46, -18].map((offset) => add(today, offset))
   db.weightGoal = 71

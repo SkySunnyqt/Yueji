@@ -1036,7 +1036,7 @@ export function FoodPage({ k }) {
   )
 }
 export function Shifts() {
-  const { db, today, update, pop, toast, ask } = useApp(),
+  const { db, today, update, pop, toast, ask, solo } = useApp(),
     s = db.shift
   const [rounds, set] = useState(s?.rounds || [[]]),
     cur = s && shiftAt({ ...s, enabled: true }, today)
@@ -1052,7 +1052,10 @@ export function Shifts() {
     set(next)
   }
   function save() {
-    update((d) => (d.shift = value))
+    update((d) => {
+      d.shift = value
+      if (solo) d.display.shift = true
+    })
     pop()
     toast('倒班周期已更新')
   }

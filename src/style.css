@@ -224,7 +224,6 @@ nav button.active:after {
 }
 main.wrap {
   display: grid;
-  grid-template-columns: minmax(0, 2.19fr) minmax(340px, 1fr);
   gap: 24px;
   margin-top: 28px;
 }
@@ -467,44 +466,6 @@ footer span {
   color: #e36e8e;
   stroke-width: 2;
 }
-aside {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-.details {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.detailbody {
-  padding: 19px 24px 10px;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-.date-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 0 19px;
-  border-bottom: 1px solid var(--line);
-}
-.date-summary h2 {
-  font-size: 24px;
-}
-.date-summary h2 span {
-  font-size: 14px;
-  font-weight: 500;
-  margin-left: 5px;
-}
-.date-summary p {
-  margin-top: 4px;
-}
-.date-summary button {
-  min-height: 36px;
-}
 
 .link {
   color: var(--accent);
@@ -696,18 +657,16 @@ button.row:hover b {
 .mobile-trends {
   display: none;
 }
-@media (max-width: 900px) {
-  .mobile-trends {
-    display: block;
-    margin-bottom: 10px;
-  }
-  .mobile-trends .trend {
-    box-shadow: none;
-    padding: 12px 14px;
-  }
-  .trend-options button {
-    width: 54px;
-  }
+.mobile-trends {
+  display: block;
+  margin-bottom: 10px;
+}
+.mobile-trends .trend {
+  box-shadow: none;
+  padding: 12px 14px;
+}
+.trend-options button {
+  width: 54px;
 }
 .latest {
   font: 600 26px Arial;
@@ -1191,7 +1150,7 @@ progress::-webkit-progress-value {
   text-align: center;
   padding: 0 2px;
   height: 39px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .setRow button {
   padding: 0;
@@ -1233,360 +1192,260 @@ progress::-webkit-progress-value {
   place-items: center;
   font: 600 34px Arial;
 }
-@media (min-width: 901px) and (max-width: 1130px) {
-  .wrap {
-    width: 96%;
-  }
-  main.wrap {
-    gap: 14px;
-    grid-template-columns: minmax(0, 1fr) 312px;
-  }
-  .calendar {
-    padding: 19px 15px 0;
-  }
-  .detailbody,
-  .trend {
-    padding-left: 17px;
-    padding-right: 17px;
-  }
-  .drop {
-    right: 4px;
-    top: 7px;
-    width: 10px;
-  }
-  .day:before {
-    inset: 4px 1px;
-  }
-  .date small {
-    font-size: 10px;
-  }
-  .energy {
-    font-size: 10px;
-  }
-  .date {
-    gap: 1px;
-  }
+.wrap {
+  width: min(94%, 730px);
 }
-@media (max-height: 820px) and (min-width: 901px) {
-  .bar {
-    height: 66px;
-  }
-  main.wrap {
-    margin-top: 18px;
-  }
-  .calendar {
-    padding-top: 16px;
-    min-height: 630px;
-  }
-  .toolbar {
-    margin-bottom: 11px;
-  }
-  .banner {
-    min-height: 42px;
-  }
-  .weekdays {
-    padding: 12px 0;
-  }
-  .legend {
-    min-height: 45px;
-  }
-  .day {
-    min-height: 89px;
-    gap: 4px;
-    padding: 8px 0 5px;
-  }
-  .detailbody {
-    padding-top: 13px;
-    padding-bottom: 7px;
-  }
-  .dayInfo .row {
-    min-height: 49px;
-    padding: 5px 0;
-  }
-  .tile {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-  }
-  .tile svg {
-    width: 18px;
-  }
-  .trend {
-    padding-top: 13px;
-    padding-bottom: 13px;
-  }
-  .latest {
-    font-size: 22px;
-    margin: 6px 0 0;
-  }
-  aside {
-    gap: 15px;
-  }
-  footer.wrap {
-    padding: 10px 0;
-  }
+main.wrap {
+  display: block;
+  margin-top: 17px;
 }
-@media (max-width: 900px) {
-  .wrap {
-    width: min(94%, 730px);
-  }
-  aside {
-    display: none;
-  }
-  main.wrap {
-    display: block;
-    margin-top: 17px;
-  }
-  .bar {
-    height: 65px;
-    gap: 10px;
-  }
-  nav {
-    gap: 20px;
-  }
-  nav button,
-  .quick {
-    font-size: 14px;
-  }
-  .calendar {
-    min-height: calc(100svh - 145px);
-    padding: 18px 16px 0;
-  }
-  .drop {
-    right: 6px;
-    width: 10px;
-    top: 7px;
-  }
-  .legend {
-    min-height: 52px;
-  }
+.bar {
+  height: 65px;
+  gap: 10px;
 }
-@media (max-width: 660px) {
-  :root {
-    background: #fff;
-    font-size: 14px;
-  }
-  .wrap {
-    width: 100%;
-  }
-  .bar {
-    height: 57px;
-    padding: 0 15px;
-  }
-  .top {
-    border-bottom: 1px solid var(--line);
-  }
-  nav button {
-    gap: 5px;
-    font-size: 13px;
-  }
-  nav svg {
-    width: 16px;
-  }
-  .settings {
-    margin-left: 0;
-    width: 30px;
-  }
-  .quick {
-    position: fixed;
-    bottom: calc(15px + env(safe-area-inset-bottom));
-    right: 17px;
-    height: 48px;
-    width: 48px;
-    border-radius: 50%;
-    z-index: 5;
-    box-shadow: 0 6px 17px #2869d949;
-    font-size: 0;
-    gap: 0;
-    padding: 0;
-  }
-  .quick svg {
-    height: 25px;
-    width: 25px;
-  }
-  main.wrap {
-    margin: 0;
-  }
-  .calendar {
-    min-height: calc(100svh - 125px);
-    box-shadow: none;
-    border: none;
-    border-radius: 0;
-    padding: 14px 9px 0;
-  }
-  .toolbar {
-    margin: 0 5px 13px;
-    gap: 2px;
-  }
-  .toolbar .icon {
-    width: 30px;
-  }
-  .month {
-    font-size: 21px;
-    margin-right: 3px;
-    gap: 4px;
-  }
-  .month svg {
-    width: 15px;
-  }
-  .toolbar .outline {
-    padding: 0 10px;
-    font-size: 12px;
-  }
-  .filter span {
-    display: none;
-  }
-  .today {
-    margin-left: 6px;
-  }
-  .banner {
-    margin: 0 4px;
-    min-height: 42px;
-    font-size: 13px;
-    padding: 7px 10px;
-    gap: 6px;
-  }
-  .banner span {
-    font-size: 11px;
-    margin: 0;
-  }
-  .banner svg {
-    width: 15px;
-  }
-  .weekdays {
-    padding: 15px 0 11px;
-    font-size: 13px;
-  }
-  .day {
-    min-height: 97px;
-    padding: 7px 0;
-    gap: 3px;
-  }
-  .day:before {
-    inset: 3px 1px;
-    border-radius: 11px;
-  }
-  .date {
-    height: auto;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .date b,
-  .day.selected .date b {
-    font-size: 15px;
-    min-width: 24px;
-    height: 24px;
-    line-height: 24px;
-  }
-  .date small {
-    font-size: 10px;
-  }
-  .drop {
-    width: 9px;
-    top: 7px;
-    right: 3px;
-  }
-  .marks {
-    gap: 2px;
-    height: 19px;
-  }
-  .marks .shift {
-    font-size: 10px;
-    line-height: 15px;
-    padding: 1px 4px;
-    border-radius: 5px;
-  }
-  .energy {
-    gap: 1px;
-  }
-  .energy svg {
-    width: 11px;
-  }
-  .energy span {
-    display: none;
-  }
-  .energy i {
-    width: 25px;
-    height: 3px;
-  }
-  .legend {
-    font-size: 11px;
-    gap: 13px;
-  }
-  .legend span {
-    gap: 3px;
-  }
-  .legend svg {
-    width: 13px;
-  }
-  footer.wrap {
-    padding: 0 66px 16px 12px;
-    gap: 6px;
-    align-items: flex-start;
-    flex-direction: column;
-    font-size: 11px;
-  }
-  footer button {
-    color: var(--primary);
-  }
-  .page {
-    max-height: 92dvh;
-  }
-  dialog:not(.alert) {
-    position: fixed;
-    inset: auto 0 0;
-    width: 100%;
-    border-radius: 23px 23px 0 0;
-    margin: 0 auto;
-  }
-  .sheethead {
-    padding: 16px 15px;
-    gap: 7px;
-  }
-  .sheethead h2 {
-    font-size: 19px;
-  }
-  .sheethead .icon {
-    width: 32px;
-    height: 32px;
-  }
-  .sheethead .primary {
-    padding: 0 9px;
-    font-size: 13px;
-  }
-  .body {
-    padding: 15px 17px calc(26px + env(safe-area-inset-bottom));
-  }
-  .metrics div {
-    padding: 10px 7px;
-  }
-  .metrics strong {
-    font-size: 14px;
-  }
-  .soft,
-  .box {
-    padding: 13px;
-  }
-  .setRow {
-    gap: 4px;
-    padding: 9px 4px;
-  }
-  .chips {
-    gap: 6px;
-  }
-  .dayInfo .row {
-    min-height: 63px;
-  }
-  .row {
-    gap: 9px;
-  }
-  .toast {
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .bar nav button:hover {
-    font-weight: 500;
-  }
+nav {
+  gap: 20px;
+}
+nav button,
+.quick {
+  font-size: 14px;
+}
+.calendar {
+  min-height: calc(100svh - 145px);
+  padding: 18px 16px 0;
+}
+.drop {
+  right: 6px;
+  width: 10px;
+  top: 7px;
+}
+.legend {
+  min-height: 52px;
+}
+:root {
+  background: #fff;
+  font-size: 14px;
+}
+.wrap {
+  width: 100%;
+}
+.bar {
+  height: 57px;
+  padding: 0 15px;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+}
+nav button {
+  gap: 5px;
+  font-size: 13px;
+}
+nav svg {
+  width: 16px;
+}
+.settings {
+  margin-left: 0;
+  width: 30px;
+}
+.quick {
+  position: fixed;
+  bottom: calc(15px + env(safe-area-inset-bottom));
+  right: 17px;
+  height: 48px;
+  width: 48px;
+  border-radius: 50%;
+  z-index: 5;
+  box-shadow: 0 6px 17px #2869d949;
+  font-size: 0;
+  gap: 0;
+  padding: 0;
+}
+.quick svg {
+  height: 25px;
+  width: 25px;
+}
+main.wrap {
+  margin: 0;
+}
+.calendar {
+  min-height: calc(100svh - 125px);
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  padding: 14px 9px 0;
+}
+.toolbar {
+  margin: 0 5px 13px;
+  gap: 2px;
+}
+.toolbar .icon {
+  width: 30px;
+}
+.month {
+  font-size: 21px;
+  margin-right: 3px;
+  gap: 4px;
+}
+.month svg {
+  width: 15px;
+}
+.toolbar .outline {
+  padding: 0 10px;
+  font-size: 12px;
+}
+.filter span {
+  display: none;
+}
+.today {
+  margin-left: 6px;
+}
+.banner {
+  margin: 0 4px;
+  min-height: 42px;
+  font-size: 13px;
+  padding: 7px 10px;
+  gap: 6px;
+}
+.banner span {
+  font-size: 11px;
+  margin: 0;
+}
+.banner svg {
+  width: 15px;
+}
+.weekdays {
+  padding: 15px 0 11px;
+  font-size: 13px;
+}
+.day {
+  min-height: 97px;
+  padding: 7px 0;
+  gap: 3px;
+}
+.day:before {
+  inset: 3px 1px;
+  border-radius: 11px;
+}
+.date {
+  height: auto;
+  flex-direction: column;
+  gap: 2px;
+}
+.date b,
+.day.selected .date b {
+  font-size: 15px;
+  min-width: 24px;
+  height: 24px;
+  line-height: 24px;
+}
+.date small {
+  font-size: 10px;
+}
+.drop {
+  width: 9px;
+  top: 7px;
+  right: 3px;
+}
+.marks {
+  gap: 2px;
+  height: 19px;
+}
+.marks .shift {
+  font-size: 10px;
+  line-height: 15px;
+  padding: 1px 4px;
+  border-radius: 5px;
+}
+.energy {
+  gap: 1px;
+}
+.energy svg {
+  width: 11px;
+}
+.energy span {
+  display: none;
+}
+.energy i {
+  width: 25px;
+  height: 3px;
+}
+.legend {
+  font-size: 11px;
+  gap: 13px;
+}
+.legend span {
+  gap: 3px;
+}
+.legend svg {
+  width: 13px;
+}
+footer.wrap {
+  padding: 0 66px 16px 12px;
+  gap: 6px;
+  align-items: flex-start;
+  flex-direction: column;
+  font-size: 11px;
+}
+footer button {
+  color: var(--primary);
+}
+.page {
+  max-height: 92dvh;
+}
+dialog:not(.alert) {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  border-radius: 23px 23px 0 0;
+  margin: 0 auto;
+}
+.sheethead {
+  padding: 16px 15px;
+  gap: 7px;
+}
+.sheethead h2 {
+  font-size: 19px;
+}
+.sheethead .icon {
+  width: 32px;
+  height: 32px;
+}
+.sheethead .primary {
+  padding: 0 9px;
+  font-size: 13px;
+}
+.body {
+  padding: 15px 17px calc(26px + env(safe-area-inset-bottom));
+}
+.metrics div {
+  padding: 10px 7px;
+}
+.metrics strong {
+  font-size: 14px;
+}
+.soft,
+.box {
+  padding: 13px;
+}
+.setRow {
+  gap: 4px;
+  padding: 9px 4px;
+}
+.chips {
+  gap: 6px;
+}
+.dayInfo .row {
+  min-height: 63px;
+}
+.row {
+  gap: 9px;
+}
+.toast {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bar nav button:hover {
+  font-weight: 500;
 }
 @media (max-width: 370px) {
   .legend {
@@ -1625,9 +1484,6 @@ progress::-webkit-progress-value {
     padding-left: 12px;
     padding-right: 12px;
   }
-}
-.details .row small {
-  display: none;
 }
 .dayInfo .row strong {
   max-width: 57%;
@@ -1681,53 +1537,34 @@ progress::-webkit-progress-value {
 .num input:focus {
   outline: none;
 }
-@media (min-width: 661px) and (max-width: 1100px) {
-  .energy i {
-    width: 20px;
-  }
-  .energy {
-    gap: 2px;
-    font-size: 10px;
-  }
-  .day:before {
-    inset: 4px 2px;
-  }
-  .drop {
-    top: 6px;
-    right: 5px;
-    width: 10px;
-  }
+.days .day {
+  gap: 2px;
 }
-@media (max-width: 660px) {
-  .days .day {
-    gap: 2px;
-  }
-  .days .day:has(.labels) {
-    min-height: 113px;
-  }
-  .day .labels {
-    width: calc(100% - 6px);
-    gap: 2px;
-    min-height: 16px;
-  }
-  .day .labels b {
-    font-size: 9px;
-    line-height: 16px;
-    border-radius: 4px;
-    padding: 0 1px;
-  }
-  .quick {
-    position: fixed;
-  }
-  .legend {
-    padding: 0 0 3px;
-  }
-  .dayInfo .row {
-    padding: 10px 0;
-  }
-  .dayInfo .row strong {
-    max-width: 53%;
-  }
+.days .day:has(.labels) {
+  min-height: 113px;
+}
+.day .labels {
+  width: calc(100% - 6px);
+  gap: 2px;
+  min-height: 16px;
+}
+.day .labels b {
+  font-size: 9px;
+  line-height: 16px;
+  border-radius: 4px;
+  padding: 0 1px;
+}
+.quick {
+  position: fixed;
+}
+.legend {
+  padding: 0 0 3px;
+}
+.dayInfo .row {
+  padding: 10px 0;
+}
+.dayInfo .row strong {
+  max-width: 53%;
 }
 @media (max-width: 370px) {
   .dayInfo .row strong {
@@ -1756,14 +1593,12 @@ progress::-webkit-progress-value {
     transition: none;
   }
 }
-@media (max-width: 660px) {
-  .legend {
-    padding-right: 52px;
-    gap: clamp(5px, 2vw, 12px);
-  }
-  .day .labels {
-    flex-shrink: 0;
-  }
+.legend {
+  padding-right: 52px;
+  gap: clamp(5px, 2vw, 12px);
+}
+.day .labels {
+  flex-shrink: 0;
 }
 .goal-editor .primary {
   height: 44px;
@@ -1788,34 +1623,32 @@ progress::-webkit-progress-value {
   font-size: 12px;
 }
 
-@media (max-width: 800px) {
-  .member-switch {
-    font-size: 13px;
-  }
-  .member-switch button {
-    padding: 0 8px;
-  }
-  nav {
-    margin-left: 0;
-    gap: 12px;
-  }
+.member-switch {
+  font-size: 13px;
+}
+
+.member-switch button {
+  padding: 0 8px;
+}
+
+nav {
+  margin-left: 0;
+  gap: 12px;
 }
 @media (max-width: 370px) {
   nav svg {
     display: none;
   }
 }
-@media (max-width: 660px) {
-  .bar {
-    gap: 7px;
-  }
-  .member-switch {
-    font-size: 12px;
-  }
-  .member-switch button {
-    padding: 0 6px;
-    line-height: 30px;
-  }
+.bar {
+  gap: 7px;
+}
+.member-switch {
+  font-size: 12px;
+}
+.member-switch button {
+  padding: 0 6px;
+  line-height: 30px;
 }
 @media (max-width: 395px) {
   .bar {
@@ -2132,10 +1965,8 @@ button.ann-banner span {
 .ann-form .primary {
   height: 48px;
 }
-@media (max-width: 900px) {
-  .calendar .ann-banner {
-    margin-inline: 4px;
-  }
+.calendar .ann-banner {
+  margin-inline: 4px;
 }
 @media (max-width: 360px) {
   .ann-banner {
@@ -2168,104 +1999,102 @@ button.ann-empty span {
   display: flex;
   flex-direction: column;
 }
-@media (max-width: 660px) {
-  #root {
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    padding-top: env(safe-area-inset-top);
-  }
-  .bar {
-    height: clamp(42px, 5.8dvh, 52px);
-  }
-  main.wrap {
-    display: flex;
-    flex: 1;
-  }
-  .calendar {
-    overflow: hidden;
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    padding-block: clamp(4px, 1dvh, 9px) 0;
-  }
-  .toolbar {
-    margin-bottom: clamp(4px, 1dvh, 9px);
-  }
-  .calendar .banner,
-  .calendar .ann-banner {
-    min-height: clamp(34px, 4.6dvh, 42px);
-    padding-block: 3px;
-  }
-  .calendar .ann-banner {
-    margin-top: 5px;
-  }
-  .ann-list {
-    flex-direction: row;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    flex: none;
-  }
-  .ann-list .ann-banner {
-    flex: 0 0 calc(100% - 8px);
-    scroll-snap-align: center;
-  }
-  .ann-list > .ann-banner:not(:only-child) {
-    flex-basis: calc(100% - 28px);
-    scroll-snap-align: start;
-    scroll-margin-left: 4px;
-  }
-  .weekdays {
-    padding: clamp(4px, 0.8dvh, 8px) 0;
-  }
-  .calendar .days {
-    grid-template-rows: repeat(var(--rows), auto);
-    flex: 1 0 auto;
-  }
-  .calendar .days .day {
-    min-height: 0;
-    padding-block: clamp(3px, 0.6dvh, 6px);
-    gap: 1px;
-  }
-  .day .date {
-    gap: 0;
-  }
-  .day .labels {
-    flex-wrap: nowrap;
-    min-height: 0;
-  }
-  .day .labels b {
-    min-width: 0;
-  }
-  .day .labels:has(:nth-child(3)) {
-    overflow-x: auto;
-    scrollbar-width: none;
-    justify-content: start;
-  }
-  .day .labels:has(:nth-child(3)) b {
-    flex: none;
-  }
-  .day .energy {
-    height: 12px;
-  }
-  .legend {
-    min-height: clamp(27px, 4dvh, 38px);
-    padding-bottom: 0;
-  }
-  footer.wrap {
-    margin: 0;
-    padding: 0 64px calc(7px + env(safe-area-inset-bottom)) 12px;
-    min-height: calc(39px + env(safe-area-inset-bottom));
-    gap: 2px;
-    line-height: 15px;
-    justify-content: center;
-  }
-  .quick {
-    bottom: calc(9px + env(safe-area-inset-bottom));
-    right: 12px;
-  }
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+}
+.bar {
+  height: clamp(42px, 5.8dvh, 52px);
+}
+main.wrap {
+  display: flex;
+  flex: 1;
+}
+.calendar {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding-block: clamp(4px, 1dvh, 9px) 0;
+}
+.toolbar {
+  margin-bottom: clamp(4px, 1dvh, 9px);
+}
+.calendar .banner,
+.calendar .ann-banner {
+  min-height: clamp(34px, 4.6dvh, 42px);
+  padding-block: 3px;
+}
+.calendar .ann-banner {
+  margin-top: 5px;
+}
+.ann-list {
+  flex-direction: row;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  flex: none;
+}
+.ann-list .ann-banner {
+  flex: 0 0 calc(100% - 8px);
+  scroll-snap-align: center;
+}
+.ann-list > .ann-banner:not(:only-child) {
+  flex-basis: calc(100% - 28px);
+  scroll-snap-align: start;
+  scroll-margin-left: 4px;
+}
+.weekdays {
+  padding: clamp(4px, 0.8dvh, 8px) 0;
+}
+.calendar .days {
+  grid-template-rows: repeat(var(--rows), auto);
+  flex: 1 0 auto;
+}
+.calendar .days .day {
+  min-height: 0;
+  padding-block: clamp(3px, 0.6dvh, 6px);
+  gap: 1px;
+}
+.day .date {
+  gap: 0;
+}
+.day .labels {
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+.day .labels b {
+  min-width: 0;
+}
+.day .labels:has(:nth-child(3)) {
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: start;
+}
+.day .labels:has(:nth-child(3)) b {
+  flex: none;
+}
+.day .energy {
+  height: 12px;
+}
+.legend {
+  min-height: clamp(27px, 4dvh, 38px);
+  padding-bottom: 0;
+}
+footer.wrap {
+  margin: 0;
+  padding: 0 64px calc(7px + env(safe-area-inset-bottom)) 12px;
+  min-height: calc(39px + env(safe-area-inset-bottom));
+  gap: 2px;
+  line-height: 15px;
+  justify-content: center;
+}
+.quick {
+  bottom: calc(9px + env(safe-area-inset-bottom));
+  right: 12px;
 }
 @media (max-width: 660px) and (max-height: 885px) {
   .calendar .days .day {
@@ -2373,13 +2202,11 @@ button.ann-empty span {
     display: none;
   }
 }
-@media (max-width: 660px) {
-  .days .day .labels b {
-    padding-inline: 0.5px;
-  }
-  .calendar .day .labels:has(:nth-child(3)) b {
-    max-width: 48%;
-  }
+.days .day .labels b {
+  padding-inline: 0.5px;
+}
+.calendar .day .labels:has(:nth-child(3)) b {
+  max-width: 48%;
 }
 @media (max-width: 660px) and (max-height: 600px) {
   .calendar .toolbar button {
@@ -2555,14 +2382,12 @@ button.ann-empty span {
   color: var(--accent);
   box-shadow: 0 2px 6px #6a451b12;
 }
-@media (max-width: 660px) {
-  .workout-bubble {
-    height: 52px;
-    width: 52px;
-    left: 9px;
-    bottom: calc(5px + env(safe-area-inset-bottom));
-    gap: 1px;
-  }
+.workout-bubble {
+  height: 52px;
+  width: 52px;
+  left: 9px;
+  bottom: calc(5px + env(safe-area-inset-bottom));
+  gap: 1px;
 }
 .nutrition {
   display: grid;
@@ -3221,28 +3046,130 @@ button.ann-empty span {
   border-left: 1px solid #e9edf4;
   border-radius: 0;
 }
-.cardioTime{display:flex;gap:9px}
-.cardioTime label{display:flex;align-items:center;justify-content:center;flex:1;background:#fafbfd;border:1px solid #e3e7ef;border-radius:14px;color:#75839a;font-size:13px;min-width:0}
-.cardioTime label:focus-within{border-color:#9775de;background:#f8f5ff}
-.cardioTime label input{width:48px;padding:0;height:64px;background:none;border:none;outline:none;box-shadow:none;text-align:center;color:#213149;font-size:24px;font-weight:700}
-.cardioTime label input:focus{color:#7241cc}
-.cardioTime input::placeholder{color:#65738b}
-.customSport{margin:18px 0 20px}
-.customSport label{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px}
-.customSport small{color:#8995a8;font-size:12px;font-weight:400}
-.customSport>div{display:flex;align-items:center;border:1px solid #ded6ef;border-radius:13px;padding:0 7px 0 14px;background:white}
-.customSport>div:focus-within{border-color:#9362ed;box-shadow:0 0 0 3px #f6f2ff}
-.customSport input{min-width:0;flex:1;border:0;box-shadow:none;outline:none;background:none;padding:0;height:49px;font-size:16px}
-.customSport button{width:34px;height:34px;background:radial-gradient(circle,#eef1f6 9px,transparent 10px);color:#8995a8}
-.calendar .day .fitpair:has(>span+span){max-width:100%}
-.calendar .day .fitpair>span:not(:only-child){min-width:0}
-.calendar .day .fitpair>span:not(:only-child) .duoTiles{width:100%}
-.calendar .days .day .fitpair>span:not(:only-child) .duoTiles strong{width:100%;min-width:0;text-align:center}
-.calendar .day .fitpair>span:not(:only-child) i{max-width:100%}
-.fitpair .threeChar{container-type:inline-size;text-align:center}
-.fitpair .threeChar span{display:block;font-size:7px;font-size:min(7.2px,32cqw);line-height:16px;letter-spacing:-.2px}
+.cardioTime {
+  display: flex;
+  gap: 9px;
+}
+.cardioTime label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  background: #fafbfd;
+  border: 1px solid #e3e7ef;
+  border-radius: 14px;
+  color: #75839a;
+  font-size: 13px;
+  min-width: 0;
+}
+.cardioTime label:focus-within {
+  border-color: #9775de;
+  background: #f8f5ff;
+}
+.cardioTime label input {
+  width: 48px;
+  padding: 0;
+  height: 64px;
+  background: none;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  text-align: center;
+  color: #213149;
+  font-size: 24px;
+  font-weight: 700;
+}
+.cardioTime label input:focus {
+  color: #7241cc;
+}
+.cardioTime input::placeholder {
+  color: #65738b;
+}
+.customSport {
+  margin: 18px 0 20px;
+}
+.customSport label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.customSport small {
+  color: #8995a8;
+  font-size: 12px;
+  font-weight: 400;
+}
+.customSport > div {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ded6ef;
+  border-radius: 13px;
+  padding: 0 7px 0 14px;
+  background: white;
+}
+.customSport > div:focus-within {
+  border-color: #9362ed;
+  box-shadow: 0 0 0 3px #f6f2ff;
+}
+.customSport input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+  background: none;
+  padding: 0;
+  height: 49px;
+  font-size: 16px;
+}
+.customSport button {
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle, #eef1f6 9px, transparent 10px);
+  color: #8995a8;
+}
+.calendar .day .fitpair:has(> span + span) {
+  max-width: 100%;
+}
+.calendar .day .fitpair > span:not(:only-child) {
+  min-width: 0;
+}
+.calendar .day .fitpair > span:not(:only-child) .duoTiles {
+  width: 100%;
+}
+.calendar .days .day .fitpair > span:not(:only-child) .duoTiles strong {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.calendar .day .fitpair > span:not(:only-child) i {
+  max-width: 100%;
+}
+.fitpair .threeChar {
+  container-type: inline-size;
+  text-align: center;
+}
+.fitpair .threeChar span {
+  display: block;
+  font-size: 7px;
+  font-size: min(7.2px, 32cqw);
+  line-height: 16px;
+  letter-spacing: -0.2px;
+}
 
 /* The visible timers follow member order without reserving an empty slot. */
-#root > .workout-bubble {left:12px;transition:left .2s ease-out,transform .15s}
-#root > .workout-bubble + .workout-bubble {left:76px}
-@media(prefers-reduced-motion:reduce){#root > .workout-bubble{transition:none}}
+#root > .workout-bubble {
+  left: 12px;
+  transition:
+    left 0.2s ease-out,
+    transform 0.15s;
+}
+#root > .workout-bubble + .workout-bubble {
+  left: 76px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root > .workout-bubble {
+    transition: none;
+  }
+}
