@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#ffffff" />
     <title>月迹 · 健康日历 v1.7.6</title>
-    <script type="module" crossorigin>(function(){const f=document.createElement("link").relList;if(f&&f.supports&&f.supports("modulepreload"))return;for(const p of document.querySelectorAll('link[rel="modulepreload"]'))g(p);new MutationObserver(p=>{for(const N of p)if(N.type==="childList")for(const O of N.addedNodes)O.tagName==="LINK"&&O.rel==="modulepreload"&&g(O)}).observe(document,{childList:!0,subtree:!0});function E(p){const N={};return p.integrity&&(N.integrity=p.integrity),p.referrerPolicy&&(N.referrerPolicy=p.referrerPolicy),p.crossOrigin==="use-credentials"?N.credentials="include":p.crossOrigin==="anonymous"?N.credentials="omit":N.credentials="same-origin",N}function g(p){if(p.ep)return;p.ep=!0;const N=E(p);fetch(p.href,N)}})();const ce=window.visualViewport;function Q8(){const r=document.documentElement,f=document.activeElement;if(!ce||Math.abs(ce.scale-1)>.01||!(f!=null&&f.matches("dialog input:not([type=checkbox]),dialog textarea"))){r.style.removeProperty("--keyboard-inset"),r.style.removeProperty("--form-space");return}const E=Math.max(0,window.innerHeight-ce.height-ce.offsetTop);r.style.setProperty("--keyboard-inset",E+"px"),r.style.setProperty("--form-space",Math.max(0,ce.height-8)+"px");const g=f.closest(".body");if(!g)return;const p=g.getBoundingClientRect(),N=f.getBoundingClientRect();N.bottom>p.bottom-12?g.scrollTop+=N.bottom-p.bottom+12:N.top<p.top+12&&(g.scrollTop+=N.top-p.top-12)}function Mi(){requestAnimationFrame(Q8)}ce==null||ce.addEventListener("resize",Mi);ce==null||ce.addEventListener("scroll",Mi);document.addEventListener("focusin",Mi);document.addEventListener("focusout",Mi);function Io(r){return r&&r.__esModule&&Object.prototype.hasOwnProperty.call(r,"default")?r.default:r}var E3={exports:{}},_0={};/**
+    <script type="text/plain" id="yj-original">(function(){const f=document.createElement("link").relList;if(f&&f.supports&&f.supports("modulepreload"))return;for(const p of document.querySelectorAll('link[rel="modulepreload"]'))g(p);new MutationObserver(p=>{for(const N of p)if(N.type==="childList")for(const O of N.addedNodes)O.tagName==="LINK"&&O.rel==="modulepreload"&&g(O)}).observe(document,{childList:!0,subtree:!0});function E(p){const N={};return p.integrity&&(N.integrity=p.integrity),p.referrerPolicy&&(N.referrerPolicy=p.referrerPolicy),p.crossOrigin==="use-credentials"?N.credentials="include":p.crossOrigin==="anonymous"?N.credentials="omit":N.credentials="same-origin",N}function g(p){if(p.ep)return;p.ep=!0;const N=E(p);fetch(p.href,N)}})();const ce=window.visualViewport;function Q8(){const r=document.documentElement,f=document.activeElement;if(!ce||Math.abs(ce.scale-1)>.01||!(f!=null&&f.matches("dialog input:not([type=checkbox]),dialog textarea"))){r.style.removeProperty("--keyboard-inset"),r.style.removeProperty("--form-space");return}const E=Math.max(0,window.innerHeight-ce.height-ce.offsetTop);r.style.setProperty("--keyboard-inset",E+"px"),r.style.setProperty("--form-space",Math.max(0,ce.height-8)+"px");const g=f.closest(".body");if(!g)return;const p=g.getBoundingClientRect(),N=f.getBoundingClientRect();N.bottom>p.bottom-12?g.scrollTop+=N.bottom-p.bottom+12:N.top<p.top+12&&(g.scrollTop+=N.top-p.top-12)}function Mi(){requestAnimationFrame(Q8)}ce==null||ce.addEventListener("resize",Mi);ce==null||ce.addEventListener("scroll",Mi);document.addEventListener("focusin",Mi);document.addEventListener("focusout",Mi);function Io(r){return r&&r.__esModule&&Object.prototype.hasOwnProperty.call(r,"default")?r.default:r}var E3={exports:{}},_0={};/**
  * @license React
  * react.production.js
  *
@@ -80,7 +80,191 @@ if ('serviceWorker' in navigator) {
 </head>
   <body style="margin: 0">
     <div id="root"></div>
-  </body>
+  <style>footer .watermark{touch-action:manipulation;cursor:pointer}</style><script>
+// Temporary diagnostic for the Yueji 1.7.6 Pages build. No storage writes.
+(() => {
+  'use strict'
+  const keys = ['yj-personal','yj-personal-2','yj-names','yj-mode','yj-catalog',
+    'yj-demo-active','yj-sample-0','yj-sample-1','yj-sample-names','yj-sample-catalog']
+  const isObject = x => !!x && typeof x === 'object' && !Array.isArray(x)
+  const count = x => x && typeof x === 'object' ? Object.keys(x).length : 0
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const module = document.getElementById('yj-original')
+  let started = false
+  function start() {
+    if (started) return
+    started = true
+    const el = document.createElement('script')
+    el.type = 'module'
+    el.crossOrigin = 'anonymous'
+    el.textContent = module.textContent
+    const attach = () => {
+      const mark = document.querySelector('footer .watermark')
+      if (!mark || mark.hasAttribute('tabindex')) return
+      mark.tabIndex=0
+      mark.setAttribute('role','button')
+      mark.setAttribute('aria-label','本机数据检查')
+      mark.addEventListener('click',()=>show(inspect()))
+      mark.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();show(inspect())}
+      })
+    }
+    new MutationObserver(attach).observe(document.getElementById('root'),{childList:true,subtree:true})
+    module.replaceWith(el)
+  }
+  function inspect() {
+    const raw = {}, data = {}, invalid = new Set()
+    let denied = false, extra = 0
+    try {
+      for (const k of keys) {
+        const value = localStorage.getItem(k)
+        if (value === null) continue
+        raw[k] = value
+        try { data[k] = JSON.parse(value) } catch { invalid.add(k) }
+      }
+      for (let i=0;i<localStorage.length;i++) {
+        const k = localStorage.key(i)
+        if (k && /^(yj-|yueji[-_:])/i.test(k) && !keys.includes(k)) extra++
+      }
+    } catch { denied = true }
+    for (const k of Object.keys(raw)) {
+      const v = data[k]
+      if (k.endsWith('catalog')) {
+        if (!Array.isArray(v?.foods) || !Array.isArray(v?.templates)) invalid.add(k)
+      } else if (k.endsWith('names')) {
+        if (!Array.isArray(v) || v.length !== 2 || v.some(n=>typeof n!=='string' || !n.trim() || n.length>4)) invalid.add(k)
+      } else if (k === 'yj-demo-active') {
+        if (typeof v !== 'boolean') invalid.add(k)
+      } else if (k === 'yj-mode') {
+        if (!['solo','duo'].includes(v)) invalid.add(k)
+      } else if (!isObject(v) || !isObject(v.display) ||
+        !['weights','logs','meals','drafts'].every(f=>isObject(v[f])) ||
+        !['periods','templates','foods'].every(f=>Array.isArray(v[f]))) invalid.add(k)
+    }
+    function profile(k) {
+      const obj = data[k]
+      if (!(k in raw)) return {text:'未找到档案', n:0}
+      if (!isObject(obj)) return {text:'档案暂不可读', n:0}
+      const days = new Set(['weights','meals','logs','drafts'].flatMap(f=>Object.keys(obj[f] || {})))
+      const other = count(obj.periods)+count(obj.anniversaries)
+      const n = days.size + other + count(obj.templates)+count(obj.foods) + Number(!!obj.shift || obj.weightGoal!=null || obj.goal!=null)
+      const text = (invalid.has(k)?'格式待查 · ':'') + (n ?
+        [days.size+' 个记录日期', other+' 项经期或纪念日', (obj.shift || obj.goal!=null || obj.weightGoal!=null)?'有班次或目标':'', (count(obj.templates)+count(obj.foods))?'有个人预设':''].filter(Boolean).join('，') : '档案存在，未见记录')
+      return {n,text}
+    }
+    const people = ['yj-personal','yj-personal-2'].map(profile)
+    const samples = ['yj-sample-0','yj-sample-1'].map(profile)
+    const catalog = data['yj-catalog']
+    const personal = people.some(x=>x.n) || count(catalog?.templates)>0 || count(catalog?.foods)>0 || !!data['yj-names']
+    const demo = data['yj-demo-active']===true
+    const duo = data['yj-mode']==='duo'
+    return {raw,invalid,denied,extra,people,samples,personal,demo,duo,catalog}
+  }
+  let panel
+  function show(report) {
+    if (panel) return
+    const {raw,invalid,denied,extra,people,samples,personal,demo,duo,catalog} = report
+    panel = document.createElement('div')
+    panel.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;overscroll-behavior:contain;background:#f3f6fb;color:#19304d;text-align:left;'
+    document.body.append(panel)
+    const root = panel.attachShadow({mode:'open'})
+    const add = (target,tag,text,cls='') => {
+      const el = document.createElement(tag)
+      el.textContent = text
+      if(cls) el.className=cls
+      target.append(el)
+      return el
+    }
+    add(root,'style',`
+      *{box-sizing:border-box}main{max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 24px) 17px calc(env(safe-area-inset-bottom) + 28px);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+      header{font-size:13px;font-weight:600;color:#3263ab}h1{font-size:23px;line-height:1.4;margin:12px 0 8px}p{margin:8px 0 14px;color:#475d78}
+      section{border:1px solid #dfe6f2;background:white;border-radius:18px;padding:3px 15px}
+      div{display:flex;align-items:baseline;gap:14px;justify-content:space-between;padding:11px 0;border-bottom:1px solid #edf1f7}div:last-child{border:0}span{flex-shrink:0;color:#586e8a}b{text-align:right;font-size:14px;overflow-wrap:anywhere;font-weight:550}
+      button{width:100%;padding:13px 10px;border:0;border-radius:13px;font-family:inherit;font-weight:600;font-size:16px;line-height:1.4;background:#295fbe;color:#fff;cursor:pointer;margin-top:9px}
+      button.light{background:#e2ebfa;color:#2456a4}small{display:block;color:#576b84;font-size:13px;margin-top:14px}p.warn{color:#8d4b11;background:#fff4e4;padding:11px 13px;border-radius:13px;font-size:14px;margin-top:15px}
+    `)
+    const main = add(root,'main','')
+    main.setAttribute('role','dialog')
+    main.setAttribute('aria-label','月迹本机数据检查')
+    add(main,'header','月迹   /   本机数据检查   ·   只读')
+    const title = denied?'无法完整读取本机存储':invalid.size?'发现格式异常的存档':personal?'找到了个人档案内容':'当前入口未见个人记录'
+    add(main,'h1',title)
+    add(main,'p',denied?'请保留当前页面与原图标，稍后重新检查。':personal?'请先保存备份，再排查显示问题。':'结果只代表当前入口。原记录仍可能保存在另一处，请保留原图标、标签页和网站数据。')
+    const list=add(main,'section','')
+    const row = (name,value)=>{const item=add(list,'div','');add(item,'span',name);add(item,'b',value)}
+    row('运行方式',standalone?'独立网页 App':'浏览器页面')
+    row('站点',location.origin)
+    const cacheRow = add(list,'div','')
+    add(cacheRow,'span','网页离线缓存')
+    const status = add(cacheRow,'b','正在检查…')
+    async function verifyCache() {
+      if (!('serviceWorker' in navigator) || !('caches' in window)) {
+        status.textContent='当前环境无法检查'
+        return
+      }
+      try {
+        const base=new URL('./',location.href).href
+        const reg=await navigator.serviceWorker.getRegistration(base)
+        const cacheName='yueji:'+base+':1.7.6'
+        const files=await Promise.all(['index.html','icon.png','manifest.webmanifest'].map(n=>caches.match(base+n,{cacheName})))
+        const ok=reg?.scope===base && reg.active?.state==='activated' && files.every(f=>f?.ok)
+        status.textContent=ok?'已就绪 · 3 项齐全':'尚未就绪，请联网后重新检查'
+      } catch {status.textContent='无法核实，请保持联网'}
+    }
+    verifyCache()
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.ready.then(verifyCache).catch(()=>{}) } catch {}
+    }
+    row('当前模式',(demo?'示例':'个人')+' · '+(duo?'双人':'单人'))
+    row('成员一',people[0].text)
+    row('成员二',people[1].text)
+    row('共用预设',invalid.has('yj-catalog')?'格式待查':catalog?count(catalog.templates)+' 个模板，'+count(catalog.foods)+' 个食物':'未找到')
+    row('自定义名称',invalid.has('yj-names')?'格式待查':raw['yj-names']?'已保存':'未找到')
+    if (samples.some(x=>x.n) || demo) row('示例档案',samples.some(x=>x.n)?'有内容，请勿清空':'未见记录')
+    if (extra) row('其他可能的旧键',extra+' 个，未读取或导出')
+    if (invalid.size) row('待查项目',[...invalid].join('、'))
+    if (demo || (people[1].n && !duo)) add(main,'p',demo?'正在显示示例档案。清空示例会删除在示例模式中填写的内容。':'成员二有内容，单人模式会将它隐藏。','warn')
+    if (invalid.size || denied) add(main,'p','为防止原数据被改写，已暂停自动启动。请先保留备份。','warn')
+    const rawCount=Object.keys(raw).length
+    if (rawCount) {
+      add(main,'small','备份仅含当前入口可读的月迹已知存储项，可能含两人的健康数据和示例。文件为明文，请存入自己的「文件」，不要公开或发给他人。')
+      const save=add(main,'button',denied?'导出已读到的部分数据':'保存本机备份（JSON）')
+      const status=add(main,'small','')
+      status.setAttribute('role','status')
+      save.onclick=()=>{
+        try {
+          const now=new Date().toISOString()
+          const blob=new Blob([JSON.stringify({format:'yueji-raw-v1',createdAt:now,origin:location.origin,standalone,partial:denied,items:raw},null,2)],{type:'application/json'})
+          const link=document.createElement('a')
+          const url=URL.createObjectURL(blob)
+          link.href=url
+          link.download='Yueji-'+now.replace(/[:.]/g,'-')+'.json'
+          main.append(link)
+          link.click()
+          link.remove()
+          setTimeout(()=>URL.revokeObjectURL(url),120000)
+          status.textContent='请在「文件」中确认已保存。如出现预览，请点分享，再选「存储到文件」。'
+        } catch {status.textContent='导出未完成，请保留当前页面和原入口。'}
+      }
+    }
+    const dismiss=()=>{panel.remove();panel=null}
+    if (started || (!denied && !invalid.size)) {
+      const next=add(main,'button',started?'返回月迹':'进入月迹', 'light')
+      next.onclick=()=>{dismiss();start()}
+    }
+    const refresh=add(main,'button','重新检查','light')
+    refresh.onclick=()=>{dismiss();show(inspect())}
+    add(main,'small','检查不修改记录，也不会上传数据。进入月迹后，应用将按原有逻辑初始化。')
+  }
+  const r=inspect()
+  if (r.denied || r.invalid.size || location.hash==='#yj-check' ||
+      ((ios || standalone) && !r.personal && !r.demo)) show(r)
+  else start()
+})()
+
+</script></body>
 </html>
 <!--react
 MIT License
