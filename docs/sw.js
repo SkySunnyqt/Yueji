@@ -4,13 +4,13 @@ const home = base + 'index.html'
 const cacheName = 'yueji:' + base + ':' + version
 const assets = ['manifest.webmanifest', 'icon.png'].map(path => base + path)
 
-async function fetchPage(installing) {
-  const response = await fetch(home, { cache: 'no-store' })
-  if (!response.ok || !response.headers.get('content-type')?.includes('text/html'))
+async function fetchPage(installing, signal) {
+  const response = await fetch(home, { cache: 'no-store', signal })
+  if (response.status !== 200 || !response.headers.get('content-type')?.includes('text/html'))
     throw Error('Page unavailable')
   const text = await response.clone().text()
   if (!text.includes('id="root"') || !text.includes('<!--yueji-ready-->') ||
-      (installing && !text.includes('name="yueji-version" content="' + version + '"')))
+      !text.includes('name="yueji-version" content="' + version + '"'))
     throw Error('Incomplete release')
   try {
     await (await caches.open(cacheName)).put(home, response.clone())
@@ -20,6 +20,22 @@ async function fetchPage(installing) {
     if (installing) throw error
   }
   return response
+}
+
+// Share one refresh across tabs. A new release populates its own cache on install.
+let refreshing
+function refreshPage() {
+  if (!refreshing) {
+    const request = new AbortController()
+    const timeout = setTimeout(() => request.abort(), 30000)
+    refreshing = fetchPage(false, request.signal)
+      .catch(() => null)
+      .finally(() => {
+        clearTimeout(timeout)
+        refreshing = null
+      })
+  }
+  return refreshing
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -49,9 +65,14 @@ self.addEventListener('fetch', event => {
     return
   }
   if (event.request.mode !== 'navigate' || ![base, home].includes(url.href)) return
-  event.respondWith(fetchPage(false).catch(async () => {
-    const cache = await caches.open(cacheName)
-    return (await cache.match(home)) || new Response('请联网后重新打开月迹。', {
+  // Return the saved page immediately. Never reload an open form on update.
+  const cached = caches.match(home, { cacheName }).catch(() => null)
+  const update = cached.then(refreshPage)
+  event.waitUntil(update.then(() => undefined))
+  event.respondWith(cached.then(async page => {
+    if (page) return page
+    const fresh = await update
+    return fresh?.clone() || new Response('请联网后重新打开月迹。', {
       status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     })
   }))
